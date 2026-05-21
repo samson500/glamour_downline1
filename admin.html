@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glamour Admin</title>
+    <link rel="icon" type="image/png" href="glamour/golove.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #070705;
+            --gold: #f2be25;
+            --gold-2: #ffd447;
+            --green: #03ffaf;
+            --panel: rgba(255,255,255,0.04);
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top right, rgba(242,190,37,.10), transparent 24%),
+                        radial-gradient(circle at bottom left, rgba(3,255,175,.07), transparent 30%),
+                        var(--bg);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* ── Login overlay ── */
+        #loginOverlay {
+            position: fixed; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(7,7,5,.97);
+            z-index: 100;
+        }
+
+        .login-card {
+            width: min(100%, 400px);
+            padding: 2.5rem;
+            border-radius: 28px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .login-card img { width: 56px; margin-bottom: 1.2rem; }
+        .login-card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: .25rem; }
+        .login-card p  { font-size: .9rem; color: rgba(255,255,255,.55); margin-bottom: 1.8rem; }
+
+        .login-input {
+            width: 100%;
+            padding: .85rem 1.2rem;
+            border-radius: 14px;
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.12);
+            color: #fff;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            margin-bottom: 1rem;
+        }
+
+        .login-input:focus { border-color: var(--green); }
+
+        .login-error {
+            font-size: .85rem;
+            color: #ff6b6b;
+            margin-bottom: .8rem;
+            min-height: 1.2em;
+        }
+
+        /* ── Admin shell ── */
+        #adminShell { display: none; }
+
+        .admin-header {
+            position: sticky; top: 0;
+            padding: 1rem 1.5rem;
+            background: rgba(7,7,5,.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            z-index: 10;
+        }
+
+        .admin-logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 1.3rem; font-weight: 800;
+        }
+
+        .admin-logo img { width: 36px; }
+        .admin-logo span { color: var(--green); }
+
+        .admin-badge {
+            padding: .3rem .9rem;
+            border-radius: 999px;
+            background: rgba(242,190,37,.15);
+            border: 1px solid rgba(242,190,37,.3);
+            font-size: .78rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        .logout-btn {
+            padding: .4rem 1rem;
+            border-radius: 999px;
+            background: rgba(255,255,255,.06);
+            border: 1px solid var(--border);
+            color: rgba(255,255,255,.7);
+            font-size: .82rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .logout-btn:hover { background: rgba(255,255,255,.1); }
+
+        .admin-body {
+            width: min(100%, 1100px);
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        /* ── Cards ── */
+        .admin-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .admin-card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: rgba(255,255,255,.5);
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            margin-bottom: 1.2rem;
+        }
+
+        /* ── Link editor ── */
+        .link-row {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        .link-input {
+            flex: 1;
+            padding: .85rem 1.2rem;
+            border-radius: 14px;
+            background: rgba(255,255,255,.06);
+            border: 1px solid rgba(255,255,255,.12);
+            color: #fff;
+            font-size: .95rem;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .link-input:focus { border-color: var(--green); }
+
+        .save-btn {
+            padding: .85rem 1.6rem;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--green), #00c98c);
+            border: none;
+            color: #071a0f;
+            font-weight: 700;
+            font-size: .95rem;
+            font-family: 'Poppins', sans-serif;
+            cursor: pointer;
+            transition: filter .2s;
+            white-space: nowrap;
+        }
+
+        .save-btn:disabled { opacity: .5; cursor: not-allowed; }
+        .save-btn:not(:disabled):hover { filter: brightness(1.08); }
+
+        .link-status {
+            font-size: .85rem;
+            margin-top: .6rem;
+            min-height: 1.2em;
+            color: var(--green);
+        }
+
+        .link-status.error { color: #ff6b6b; }
+
+        .current-link-label {
+            font-size: .82rem;
+            color: rgba(255,255,255,.4);
+            margin-bottom: .6rem;
+        }
+
+        .current-link-value {
+            font-size: .88rem;
+            color: rgba(255,255,255,.75);
+            word-break: break-all;
+        }
+
+        /* ── Field group (bank details) ── */
+        .field-group {
+            margin-bottom: 1rem;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: .78rem;
+            font-weight: 600;
+            color: rgba(255,255,255,.5);
+            text-transform: uppercase;
+            letter-spacing: .07em;
+            margin-bottom: .4rem;
+        }
+
+        .toast-bar {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+            padding: .75rem 1.5rem;
+            border-radius: 999px;
+            background: rgba(3,255,175,.95);
+            color: #071a0f;
+            font-weight: 700;
+            font-size: .9rem;
+            opacity: 0; pointer-events: none;
+            transition: opacity .25s;
+            z-index: 200;
+            white-space: nowrap;
+        }
+
+        .toast-bar.show { opacity: 1; }
+
+        /* ── Mobile responsive ── */
+        @media (max-width: 600px) {
+
+            .login-card {
+                padding: 2rem 1.4rem;
+                border-radius: 20px;
+                margin: 1rem;
+            }
+
+            .admin-header {
+                padding: .85rem 1rem;
+            }
+
+            .admin-logo {
+                font-size: 1.1rem;
+                gap: 8px;
+            }
+
+            .admin-logo img { width: 28px; }
+
+            .admin-badge { display: none; }
+
+            .logout-btn {
+                padding: .35rem .75rem;
+                font-size: .78rem;
+            }
+
+            .admin-body {
+                padding: 1.2rem 1rem 3rem;
+            }
+
+            .admin-card {
+                padding: 1.2rem 1rem;
+                border-radius: 18px;
+                margin-bottom: 1.2rem;
+            }
+
+            .admin-card-title {
+                font-size: .82rem;
+                margin-bottom: .9rem;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+                margin-bottom: 1.2rem;
+            }
+
+            .stat-box {
+                padding: 1rem 1rem;
+                border-radius: 14px;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .stat-label {
+                font-size: .7rem;
+            }
+
+            /* Stack input + save button vertically */
+            .link-row {
+                flex-direction: column;
+            }
+
+            .save-btn {
+                width: 100%;
+                padding: .85rem;
+            }
+
+            .link-input {
+                font-size: .88rem;
+            }
+
+            .current-link-value {
+                font-size: .8rem;
+            }
+
+            .toast-bar {
+                font-size: .8rem;
+                padding: .6rem 1.2rem;
+                white-space: normal;
+                text-align: center;
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Login overlay ─────────────────────────────────────────────────────── -->
+<div id="loginOverlay">
+    <div class="login-card">
+        <img src="glamour/golove.png" alt="Glamour">
+        <h2>Admin Access</h2>
+        <p>Enter the admin password to continue</p>
+        <input type="password" id="passwordInput" class="login-input" placeholder="Password" autocomplete="current-password">
+        <div class="login-error" id="loginError"></div>
+        <button class="save-btn w-100" id="loginBtn">Enter</button>
+    </div>
+</div>
+
+<!-- ── Admin shell ────────────────────────────────────────────────────────── -->
+<div id="adminShell">
+    <header class="admin-header">
+        <div class="admin-logo">
+            <img src="glamour/golove.png" alt="Glamour">
+            Glamour<span>.</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="admin-badge">Admin Panel</span>
+            <button class="logout-btn" id="logoutBtn"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</button>
+        </div>
+    </header>
+
+    <div class="admin-body">
+
+        <!-- WhatsApp link editor -->
+        <div class="admin-card">
+            <div class="admin-card-title"><i class="fa-brands fa-whatsapp me-2" style="color:#25d366"></i>WhatsApp Redirect Link</div>
+            <div class="current-link-label">Current link</div>
+            <div class="current-link-value" id="currentLinkDisplay">Loading…</div>
+            <div class="link-row mt-3">
+                <input type="url" class="link-input" id="waLinkInput" placeholder="https://wa.me/message/XXXXXXXX">
+                <button class="save-btn" id="saveLinkBtn">Save</button>
+            </div>
+            <div class="link-status" id="linkStatus"></div>
+        </div>
+
+        <!-- Bank account details editor -->
+        <div class="admin-card">
+            <div class="admin-card-title"><i class="fa-solid fa-building-columns me-2" style="color:var(--gold)"></i>Bank Account Details</div>
+            <p style="font-size:.85rem;color:rgba(255,255,255,.45);margin-bottom:1.4rem">
+                These details are shown to users on the payment page. Update them here and they'll reflect instantly.
+            </p>
+
+            <div class="field-group">
+                <label for="bankNameInput">Bank Name</label>
+                <input type="text" class="link-input" id="bankNameInput" placeholder="e.g. Moniepoint MFB">
+            </div>
+
+            <div class="field-group">
+                <label for="accNumInput">Account Number</label>
+                <input type="text" class="link-input" id="accNumInput" placeholder="e.g. 5238519712" inputmode="numeric">
+            </div>
+
+            <div class="field-group">
+                <label for="accNameInput">Account Name</label>
+                <input type="text" class="link-input" id="accNameInput" placeholder="e.g. Chisom Stella Mark">
+            </div>
+
+            <div class="link-row mt-3">
+                <button class="save-btn" id="saveBankBtn" style="width:100%">Save Bank Details</button>
+            </div>
+            <div class="link-status" id="bankStatus"></div>
+        </div>
+
+    </div>
+</div>
+
+<div class="toast-bar" id="toastBar"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp }             from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey:            "AIzaSyDrnmtx0LkfMKytzTKQZwXCg1JKZXiJmtU",
+        authDomain:        "glamour-28049.firebaseapp.com",
+        projectId:         "glamour-28049",
+        storageBucket:     "glamour-28049.firebasestorage.app",
+        messagingSenderId: "22177815395",
+        appId:             "1:22177815395:web:2ca7caa2b1626299675156"
+    };
+
+    const ADMIN_PASSWORD = "glamour002";
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app, "(default)");
+
+    const SESSION_KEY  = "glamour_admin_authed";
+    const CONFIG_DOC   = doc(db, "account", "downline1");
+
+    // ── Helpers ────────────────────────────────────────────────────────────
+    function showToast(msg) {
+        const bar = document.getElementById("toastBar");
+        bar.textContent = msg;
+        bar.classList.add("show");
+        setTimeout(() => bar.classList.remove("show"), 2200);
+    }
+
+    function esc(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    // ── Login / logout ─────────────────────────────────────────────────────
+    function revealAdmin() {
+        document.getElementById("loginOverlay").style.display = "none";
+        document.getElementById("adminShell").style.display   = "block";
+        loadConfig();
+    }
+
+    function checkSession() {
+        if (sessionStorage.getItem(SESSION_KEY) === "1") revealAdmin();
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+        const val = document.getElementById("passwordInput").value;
+        const err = document.getElementById("loginError");
+        if (val === ADMIN_PASSWORD) {
+            sessionStorage.setItem(SESSION_KEY, "1");
+            err.textContent = "";
+            revealAdmin();
+        } else {
+            err.textContent = "Incorrect password. Try again.";
+            document.getElementById("passwordInput").value = "";
+        }
+    });
+
+    document.getElementById("passwordInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("loginBtn").click();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        location.reload();
+    });
+
+    checkSession();
+
+    // ── Load config (WhatsApp link + bank details) ─────────────────────────
+    async function loadConfig() {
+        try {
+            const snap = await getDoc(CONFIG_DOC);
+            if (snap.exists()) {
+                const d = snap.data();
+                document.getElementById("currentLinkDisplay").textContent = d.whatsappLink || "Not set";
+                document.getElementById("waLinkInput").value   = d.whatsappLink || "";
+                document.getElementById("bankNameInput").value = d.bankName       || "";
+                document.getElementById("accNumInput").value   = d.accountNumber  || "";
+                document.getElementById("accNameInput").value  = d.accountName    || "";
+            } else {
+                document.getElementById("currentLinkDisplay").textContent = "Not set";
+            }
+        } catch (err) {
+            document.getElementById("currentLinkDisplay").textContent = "Error loading";
+            document.getElementById("linkStatus").textContent  = `[${err.code || "error"}] ${err.message}`;
+            document.getElementById("linkStatus").className    = "link-status error";
+        }
+    }
+
+    // ── Save WhatsApp link ─────────────────────────────────────────────────
+    document.getElementById("saveLinkBtn").addEventListener("click", async () => {
+        const btn    = document.getElementById("saveLinkBtn");
+        const status = document.getElementById("linkStatus");
+        const link   = document.getElementById("waLinkInput").value.trim();
+
+        if (!link.startsWith("http")) {
+            status.textContent = "Please enter a valid URL.";
+            status.className   = "link-status error";
+            return;
+        }
+
+        btn.disabled = true; btn.textContent = "Saving…"; status.textContent = "";
+
+        try {
+            await setDoc(CONFIG_DOC, { whatsappLink: link }, { merge: true });
+            document.getElementById("currentLinkDisplay").textContent = link;
+            status.textContent = "✓ Link saved successfully.";
+            status.className   = "link-status";
+            showToast("WhatsApp link updated!");
+        } catch (err) {
+            status.textContent = "Save failed. Check Firestore permissions.";
+            status.className   = "link-status error";
+        } finally {
+            btn.disabled = false; btn.textContent = "Save";
+        }
+    });
+
+    // ── Save bank details ──────────────────────────────────────────────────
+    document.getElementById("saveBankBtn").addEventListener("click", async () => {
+        const btn    = document.getElementById("saveBankBtn");
+        const status = document.getElementById("bankStatus");
+
+        const bankName      = document.getElementById("bankNameInput").value.trim();
+        const accountNumber = document.getElementById("accNumInput").value.trim();
+        const accountName   = document.getElementById("accNameInput").value.trim();
+
+        if (!bankName || !accountNumber || !accountName) {
+            status.textContent = "All three fields are required.";
+            status.className   = "link-status error";
+            return;
+        }
+
+        btn.disabled = true; btn.textContent = "Saving…"; status.textContent = "";
+
+        try {
+            await setDoc(CONFIG_DOC, { bankName, accountNumber, accountName }, { merge: true });
+            status.textContent = "✓ Bank details saved successfully.";
+            status.className   = "link-status";
+            showToast("Bank details updated!");
+        } catch (err) {
+            status.textContent = "Save failed. Check Firestore permissions.";
+            status.className   = "link-status error";
+        } finally {
+            btn.disabled = false; btn.textContent = "Save Bank Details";
+        }
+    });
+</script>
+
+</body>
+</html>

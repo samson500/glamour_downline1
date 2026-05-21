@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment | Glamour Africa</title>
+    <link rel="icon" type="image/png" href="glamour/golove.png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep:   #070705;
+            --green:     #03ffaf;
+            --green-dim: rgba(3, 255, 175, 0.12);
+            --cyan:      #00e9fa;
+            --text-mute: rgba(255,255,255,0.55);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background:
+                radial-gradient(circle at top left,  rgba(0,233,250,0.13), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(3,255,175,0.15), transparent 28%),
+                var(--bg-deep);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 0 60px;
+        }
+
+        /* ── Logo ── */
+        .logo-bar {
+            margin-top: 28px;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .logo-bar img {
+            height: 38px;
+        }
+
+        /* ── Payment card ── */
+        .payment-container {
+            width: 95%;
+            max-width: 460px;
+            margin: 24px auto 0;
+            background: linear-gradient(180deg, rgba(7,7,5,0.96), rgba(13,19,16,0.97));
+            border: 1px solid rgba(3,255,175,0.18);
+            border-radius: 28px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+        }
+
+        /* ── Timer ── */
+        .timer-box {
+            background: rgba(255,68,68,0.08);
+            border: 1px solid rgba(255,68,68,0.35);
+            color: #ff6b6b;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        #timer {
+            font-size: 22px;
+            font-weight: 900;
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* ── Greeting ── */
+        .greeting {
+            font-size: 0.88rem;
+            color: var(--text-mute);
+            line-height: 1.65;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .greeting strong { color: var(--cyan); }
+
+        /* ── Amount box ── */
+        .amount-box {
+            background: var(--green-dim);
+            border: 2px dashed rgba(3,255,175,0.35);
+            padding: 18px 20px;
+            border-radius: 18px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .amount-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-mute);
+            margin-bottom: 4px;
+        }
+
+        .amount-text {
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--green);
+        }
+
+        /* ── Bank card ── */
+        .bank-card {
+            background: #fff;
+            color: #0a110f;
+            padding: 22px 20px;
+            border-radius: 18px;
+            margin-bottom: 26px;
+        }
+
+        .bank-loading {
+            text-align: center;
+            padding: 12px 0;
+            color: rgba(0,0,0,0.45);
+            font-size: 0.88rem;
+        }
+
+        .field-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(0,0,0,0.5);
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .field-value {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0a110f;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .field-value:last-child { margin-bottom: 0; }
+
+        .copy-btn {
+            background: #0a110f;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 5px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 0.04em;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:active { opacity: 0.75; }
+
+        /* ── Confirm button ── */
+        .confirm-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--green), #00c98c);
+            color: #071a0f;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-family: 'Poppins', sans-serif;
+            transition: filter 0.2s;
+        }
+
+        .confirm-btn:hover  { filter: brightness(1.08); }
+        .confirm-btn:active { filter: brightness(0.92); }
+
+        /* ── Verification overlay ── */
+        #verify-overlay {
+            position: fixed; inset: 0;
+            background: rgba(7,7,5,0.98);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loader-box {
+            width: 80%;
+            max-width: 320px;
+            text-align: center;
+        }
+
+        .loading-text {
+            color: #fff;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            font-size: 18px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.07);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(3,255,175,0.2);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--green), var(--cyan));
+            box-shadow: 0 0 16px rgba(3,255,175,0.5);
+            transition: width 0.2s ease;
+            border-radius: 20px;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            margin-top: 36px;
+            color: var(--text-mute);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        /* ── Mobile ── */
+        @media (max-width: 480px) {
+            .payment-container {
+                padding: 26px 18px;
+                border-radius: 22px;
+            }
+
+            .amount-text { font-size: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Verification overlay -->
+<div id="verify-overlay">
+    <div class="loader-box">
+        <div class="loading-text" id="loader-title">Verifying Payment…</div>
+        <div class="progress-bar-container">
+            <div class="progress-fill" id="bar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Logo -->
+<div class="logo-bar">
+    <a href="index.html">
+        <img src="glamour/golove.png" alt="Glamour Africa">
+    </a>
+</div>
+
+<!-- Payment card -->
+<div class="payment-container">
+
+    <div class="timer-box">
+        Payment window expires in:
+        <span id="timer">20:00</span>
+    </div>
+
+    <p class="greeting" id="greetingText">
+        Transfer <strong id="displayAmount">₦14,000</strong> to the account below.<br>
+        After payment, tap the button to send your receipt for instant activation. 🚀
+    </p>
+
+    <div class="amount-box">
+        <div class="amount-label">Amount to Pay</div>
+        <div class="amount-text" id="amountBig">₦14,000</div>
+    </div>
+
+    <!-- Bank details — populated from Firebase -->
+    <div class="bank-card" id="bankCard">
+        <div class="bank-loading" id="bankLoading">Loading account details…</div>
+        <div id="bankDetails" style="display:none">
+            <div class="field-label">Bank Name</div>
+            <div class="field-value" id="bankNameVal">—</div>
+
+            <div class="field-label">Account Number</div>
+            <div class="field-value">
+                <span id="accNumVal">—</span>
+                <button class="copy-btn" id="copyBtn">Copy No.</button>
+            </div>
+
+            <div class="field-label">Account Name</div>
+            <div class="field-value" id="accNameVal">—</div>
+        </div>
+    </div>
+
+    <button class="confirm-btn" id="confirmBtn">I Have Made Payment</button>
+
+</div>
+
+<div class="footer">Secure Gateway &copy; Glamour Africa</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey:            "AIzaSyDrnmtx0LkfMKytzTKQZwXCg1JKZXiJmtU",
+        authDomain:        "glamour-28049.firebaseapp.com",
+        projectId:         "glamour-28049",
+        storageBucket:     "glamour-28049.firebasestorage.app",
+        messagingSenderId: "22177815395",
+        appId:             "1:22177815395:web:2ca7caa2b1626299675156"
+    };
+
+    // WhatsApp fallback if not set in Firebase
+    const WHATSAPP_FALLBACK = "https://wa.me/message/PGDPZ5L2A32PO1";
+
+    const app = initializeApp(firebaseConfig);
+    const db  = getFirestore(app, "(default)");
+
+    // ── Read URL params ──────────────────────────────────────────────────────
+    const params     = new URLSearchParams(window.location.search);
+    const userName   = params.get("name")   || "there";
+    const userEmail  = params.get("email")  || "";
+    const userAmount = Number(params.get("amount") || 14000);
+
+    const fmt = (n) => `₦${Number(n).toLocaleString("en-NG")}`;
+
+    document.getElementById("displayAmount").textContent = fmt(userAmount);
+    document.getElementById("amountBig").textContent     = fmt(userAmount);
+    document.getElementById("greetingText").innerHTML =
+        `Hi <strong style="color:var(--cyan)">${escHtml(userName.split(" ")[0])}</strong>! Transfer ` +
+        `<strong>${fmt(userAmount)}</strong> to the account below.<br>` +
+        `After payment, tap the button to send your receipt for instant activation. 🚀`;
+
+    // ── Load bank details + WhatsApp link from account/downline1 ────────────
+    let whatsappLink  = WHATSAPP_FALLBACK;
+    let accountNumber = "";
+
+    async function loadConfig() {
+        try {
+            const snap = await getDoc(doc(db, "account", "downline1"));
+            if (snap.exists()) {
+                const data = snap.data();
+
+                if (data.whatsappLink)  whatsappLink  = data.whatsappLink;
+                if (data.accountNumber) accountNumber = data.accountNumber;
+
+                document.getElementById("bankNameVal").textContent = data.bankName      || "—";
+                document.getElementById("accNumVal").textContent   = data.accountNumber || "—";
+                document.getElementById("accNameVal").textContent  = data.accountName   || "—";
+            }
+        } catch (_) {
+            document.getElementById("bankNameVal").textContent = "Contact admin";
+            document.getElementById("accNumVal").textContent   = "—";
+            document.getElementById("accNameVal").textContent  = "—";
+        }
+
+        document.getElementById("bankLoading").style.display = "none";
+        document.getElementById("bankDetails").style.display = "block";
+    }
+
+    loadConfig();
+
+    // ── Copy account number ──────────────────────────────────────────────────
+    document.getElementById("copyBtn").addEventListener("click", () => {
+        const num = document.getElementById("accNumVal").textContent.trim();
+        if (!num || num === "—") return;
+        navigator.clipboard.writeText(num).then(() => {
+            const btn = document.getElementById("copyBtn");
+            btn.textContent = "Copied!";
+            setTimeout(() => { btn.textContent = "Copy No."; }, 1800);
+        });
+    });
+
+    // ── Countdown timer ──────────────────────────────────────────────────────
+    function startTimer(seconds) {
+        const display = document.getElementById("timer");
+        let remaining = seconds;
+        const tick = setInterval(() => {
+            const m = Math.floor(remaining / 60);
+            const s = remaining % 60;
+            display.textContent = `${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
+            if (--remaining < 0) clearInterval(tick);
+        }, 1000);
+    }
+
+    startTimer(20 * 60);
+
+    // ── Confirm button — fake verification then redirect to WhatsApp ─────────
+    document.getElementById("confirmBtn").addEventListener("click", () => {
+        const overlay = document.getElementById("verify-overlay");
+        const bar     = document.getElementById("bar");
+        const title   = document.getElementById("loader-title");
+
+        overlay.style.display = "flex";
+
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 8) + 2;
+            if (progress >= 100) {
+                progress = 100;
+                bar.style.width = "100%";
+                clearInterval(interval);
+                title.textContent = "Success! ✅";
+
+                setTimeout(() => {
+                    const msg = `Hello, Glamour Admin! 🚀\n\nI have just made my payment of ${fmt(userAmount)} for the Glamour Africa membership.\n\nName: ${escHtml(userName)}\nEmail: ${userEmail}\n\nI am ready to get started. Please verify my payment and activate my account! ✅`;
+                    window.location.href = `${whatsappLink}${whatsappLink.includes("?") ? "&" : "?"}text=${encodeURIComponent(msg)}`;
+                }, 1500);
+            } else {
+                bar.style.width = progress + "%";
+            }
+        }, 150);
+    });
+
+    function escHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+</script>
+
+</body>
+</html>
